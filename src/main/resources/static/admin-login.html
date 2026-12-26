@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>Admin Portal</h1>
+    <a href="index.html" class="admin-link">Back to Store</a>
+</header>
+
+<main style="max-width: 400px;">
+    <section class="card">
+        <h2>Admin Login</h2>
+        <input type="text" id="admin-username" placeholder="Username" style="width: 100%;">
+        <input type="password" id="admin-password" placeholder="Password" style="width: 100%;">
+        <button onclick="adminLogin()" style="width: 100%;">Login</button>
+        <p id="error-msg" style="color: red;"></p>
+    </section>
+</main>
+
+<script>
+    async function adminLogin() {
+        const username = document.getElementById("admin-username").value;
+        const password = document.getElementById("admin-password").value;
+
+        const res = await fetch("/api/users/admin/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password })
+        });
+
+        if (res.ok) {
+            // Browser mein flag save kar rahe hain ki admin logged in hai
+            sessionStorage.setItem("isAdmin", "true");
+            window.location.href = "admin.html";
+        } else {
+            document.getElementById("error-msg").innerText = "Invalid username or password!";
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+spring.application.name=ecommerce
+
+# MySQL Database Connection
+spring.datasource.url=jdbc:mysql://localhost:3306/ecommerce_db
+spring.datasource.username=root
+spring.datasource.password=sql_root_password_here
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+# JPA Settings (tables automatically ban jayenge aur update honge)
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
