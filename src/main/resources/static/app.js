@@ -77,20 +77,6 @@ async function loadProducts() {
     renderProducts(products);
 }
 
-    const res = await fetch("/api/products", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(product)
-    });
-
-    if (res.ok) {
-        alert("Product added!");
-        loadProducts();
-    } else {
-        alert("Failed to add product. Name, category, and positive price are required.");
-    }
-}
-
 async function searchByName() {
     const keyword = document.getElementById("search-name").value;
     const res = await fetch(`/api/products/search/name?keyword=${encodeURIComponent(keyword)}`);
