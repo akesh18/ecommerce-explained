@@ -1,3 +1,5 @@
+// Main explanations are in "User.java" file, read that first
+
 package com.example.ecommerce.model;
 
 import jakarta.persistence.*;
@@ -20,6 +22,7 @@ public class Product {
     @NotBlank(message = "Category is required")
     private String category;
 
+    // "price" ka value positive nahi hua toh given message aayega
     @Positive(message = "Price must be greater than 0")
     private double price;
 
@@ -27,7 +30,13 @@ public class Product {
 
     private String imageUrl;
 
-    public Product() {}
+    // Empty Constructor `public Product() {}`: Yeh Hibernate/JPA ke liye zaroori hai.
+    // Jab database se data fetch hota hai, toh Hibernate pehle iss empty constructor
+    // se ek khaali object banata hai aur phir reflection/setters ke through usmein
+    // values bharta hai
+    public Product() {
+        // Empty constructor
+    }
 
     public Product(String name, String description, String category, double price, int stock, String imageUrl) {
         this.name = name;
@@ -38,25 +47,54 @@ public class Product {
         this.imageUrl = imageUrl;
     }
 
-    // Getters and Setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    // Getters and Setters methods
+    // because all values are private
+    public Long getId() {
+        return id;
+    }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public String getName() {
+        return name;
+    }
+    public void setName(String name) {
+        this.name = name;
+    }
 
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
+    public String getDescription() {
+        return description;
+    }
+    public void setDescription(String description) {
+        this.description = description;
+    }
 
-    public String getCategory() { return category; }
-    public void setCategory(String category) { this.category = category; }
+    public String getCategory() {
+        return category;
+    }
+    public void setCategory(String category) {
+        this.category = category;
+    }
 
-    public double getPrice() { return price; }
-    public void setPrice(double price) { this.price = price; }
+    public double getPrice() {
+        return price;
+    }
+    public void setPrice(double price) {
+        this.price = price;
+    }
 
-    public int getStock() { return stock; }
-    public void setStock(int stock) { this.stock = stock; }
+    public int getStock() {
+        return stock;
+    }
+    public void setStock(int stock) {
+        this.stock = stock;
+    }
 
-    public String getImageUrl() { return imageUrl; }
-    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+    public String getImageUrl() {
+        return imageUrl;
+    }
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
 }
