@@ -48,12 +48,14 @@ public class User {
 
     // Empty Constructor `public User() {}`: Yeh Hibernate/JPA ke liye zaroori hai.
     // Jab database se data fetch hota hai, toh Hibernate pehle iss empty constructor
-    // se ek khaali object banata hai aur phir reflection/setters ke through usmein
-    // values bharta hai
-    public User() {}
+    // se ek User class ka khaali object banata hai aur phir reflection/setters ke
+    // through usmein values bharta hai
+    public User() {
+        // Empty constructor
+    }
 
-    // suvidha ke liye hai, taaki agar code mein kahin new user banana
-    // ho toh seedhe `new` keyword use karke ban jaaye
+    // suvidha ke liye hai, taaki agar code mein kahin new user
+    // banana ho toh seedhe `new` keyword use karke ban jaaye
     public User(String name, String email, String password, String address) {
         this.name = name;
         this.email = email;

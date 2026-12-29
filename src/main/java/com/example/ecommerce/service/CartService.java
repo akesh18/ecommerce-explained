@@ -1,3 +1,6 @@
+// Aapke app ki Cart Service Layer hai. Yeh user ke shopping cart ke saare operations
+// (item add karna, quantity update karna, total nikaalna, remove aur clear karna)
+// handle karti hai.
 package com.example.ecommerce.service;
 
 import com.example.ecommerce.model.CartItem;
@@ -9,9 +12,14 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+// @Service: Spring ko batata hai ki is class ko ek Spring Bean ki tarah
+// register karo (ApplicationContext mein manage karne ke liye).
 @Service
 public class CartService {
-
+    // Constructor Injection (3 dependencies):
+    // CartItemRepository → cart_items table par CRUD operations chalane ke liye
+    // UserService → Verify karne ke liye ki userId database mein exist karta hai
+    // ProductService → Verify karne ke liye ki productId database mein exist karta hai
     private final CartItemRepository cartItemRepository;
     private final UserService userService;
     private final ProductService productService;

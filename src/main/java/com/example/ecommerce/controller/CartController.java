@@ -27,26 +27,26 @@ public class CartController {
         return cartService.addToCart(userId, productId, quantity);
     }
 
-    // View user's cart
+    // View user's cart by user_id
     @GetMapping("/{userId}")
     public List<CartItem> getCart(@PathVariable Long userId) {
         return cartService.getCartItems(userId);
     }
 
-    // Calculate cart total
+    // Calculate cart total by user_id
     @GetMapping("/{userId}/total")
     public Map<String, Double> getCartTotal(@PathVariable Long userId) {
         return Map.of("total", cartService.calculateTotal(userId));
     }
 
-    // Remove one item from cart
+    // Removing one item from cart
     @DeleteMapping("/item/{cartItemId}")
     public ResponseEntity<String> removeItem(@PathVariable Long cartItemId) {
         cartService.removeFromCart(cartItemId);
         return ResponseEntity.ok("Item removed from cart");
     }
 
-    // Clear entire cart for a user
+    // Clearing entire cart for a user
     @DeleteMapping("/{userId}/clear")
     public ResponseEntity<String> clearCart(@PathVariable Long userId) {
         cartService.clearCart(userId);

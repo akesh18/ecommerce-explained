@@ -19,49 +19,52 @@ public class ProductController {
         this.productService = productService;
     }
 
-    // Add a new product
+    // To add a new product
     @PostMapping
     public ResponseEntity<Product> addProduct(@Valid @RequestBody Product product) {
         return ResponseEntity.ok(productService.addProduct(product));
     }
 
-    // Get all products
+    // To get all products
     @GetMapping
     public List<Product> getAllProducts() {
         return productService.getAllProducts();
     }
 
-    // Get single product by ID
+    // To get single product by it's id
     @GetMapping("/{id}")
     public Product getProductById(@PathVariable Long id) {
         return productService.getProductById(id);
     }
 
-    // Update product
+    // To update product by it's id
     @PutMapping("/{id}")
     public Product updateProduct(@PathVariable Long id, @Valid @RequestBody Product product) {
         return productService.updateProduct(id, product);
     }
 
-    // Delete product
+    // to delete product by it's id
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteProduct(@PathVariable Long id) {
         productService.deleteProduct(id);
         return ResponseEntity.ok("Product deleted successfully");
     }
 
+    // Searching products by name
     // Search by name: /api/products/search/name?keyword=phone
     @GetMapping("/search/name")
     public List<Product> searchByName(@RequestParam String keyword) {
         return productService.searchByName(keyword);
     }
 
+    // Searching products by category
     // Search by category: /api/products/search/category?category=Electronics
     @GetMapping("/search/category")
     public List<Product> searchByCategory(@RequestParam String category) {
         return productService.searchByCategory(category);
     }
 
+    // Searching products by price
     // Search by price range: /api/products/search/price?min=100&max=5000
     @GetMapping("/search/price")
     public List<Product> searchByPriceRange(@RequestParam double min, @RequestParam double max) {

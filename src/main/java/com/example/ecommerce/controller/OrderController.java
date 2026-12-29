@@ -17,13 +17,13 @@ public class OrderController {
         this.orderService = orderService;
     }
 
-    // Place an order from user's cart
+    // Place an order from user's cart by user_id
     @PostMapping("/place/{userId}")
     public Order placeOrder(@PathVariable Long userId) {
         return orderService.placeOrder(userId);
     }
 
-    // View user's order history
+    // View user's order history by user_id
     @GetMapping("/user/{userId}")
     public List<Order> getOrderHistory(@PathVariable Long userId) {
         return orderService.getOrderHistory(userId);
