@@ -2,11 +2,13 @@ package com.example.ecommerce.model;
 
 // JPA (Java Persistence API) ke annotations laata hai jo Java class
 // ko MySQL table se jodte hain (@Entity, @Table, @Id, @Column, etc.)
-import jakarta.persistence.*;
-
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
-
-// Data validation annotation laata hai (@NotBlank)
 import jakarta.validation.constraints.NotBlank;
 
 // `@Entity` Spring Data JPA/Hibernate ko batata hai ki "User" normal Java
@@ -38,6 +40,7 @@ public class User {
     // Vaild email nahi hua toh given message aayega
     @Email(message = "Valid email is required")
     @NotBlank(message = "Email is required")
+    // Har email unique hona chahiye
     @Column(unique = true)
     private String email;
 

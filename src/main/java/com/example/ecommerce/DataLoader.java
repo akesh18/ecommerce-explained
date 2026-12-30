@@ -1,11 +1,15 @@
+// Jab database empty ho tab yeh file uss database mein yaha 
+// written sample data insert kar dega 
+
 package com.example.ecommerce;
 
-import com.example.ecommerce.model.Product;
-import com.example.ecommerce.repository.ProductRepository;
+import java.util.List;
+
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
+import com.example.ecommerce.model.Product;
+import com.example.ecommerce.repository.ProductRepository;
 
 @Component
 public class DataLoader implements CommandLineRunner {
