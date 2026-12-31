@@ -33,8 +33,10 @@
         });
 
         if (res.ok) {
-            // Browser mein flag save kar rahe hain ki admin logged in hai
-            sessionStorage.setItem("isAdmin", "true");
+            const data = await res.json();
+            // Admin JWT token ko localStorage mein save karein
+            localStorage.setItem("adminToken", data.token);
+            localStorage.setItem("isAdmin", "true");
             window.location.href = "admin.html";
         } else {
             document.getElementById("error-msg").innerText = "Invalid username or password!";

@@ -1,6 +1,7 @@
 package com.example.ecommerce.controller;
 
 import com.example.ecommerce.model.User;
+import com.example.ecommerce.security.JwtUtil;
 import com.example.ecommerce.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -9,63 +10,58 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-
-// @RestController: Spring ko batata hai ki yeh class REST API handle
-// karegi aur jo bhi methods return karenge, woh seedha JSON/text
-// bankar HTTP response mein jayega (HTML page nahi).
+// @RestController: Spring ko batata hai ki yeh class REST API handle karegi
+// aur return values seedha JSON/text bankar HTTP response mein jayengi.
 @RestController
-// Is class ke saare endpoints /api/users se start honge
-// (e.g., /api/users/register, /api/users/login)
 @RequestMapping("/api/users")
-// CORS (Cross-Origin Resource Sharing) allow karta hai taaki kisi bhi
-// frontend URL/port se is API ko call kiya ja sake aur browser block na kare
 @CrossOrigin(origins = "*")
-
 public class UserController {
-    // Dependency Injection (Constructor Injection)
-    // Yahan hum `new UserService()` nahi likhte. Spring Boot khud UserService
-    // ka object (Bean) banakar is constructor ke through inject kar deta hai.
-    // `final` lagane se guarantee rehti hai ki `userService` kabhi null nahi hoga
-    // aur baad mein change nahi ho sakta.
+
+    // Constructor Injection: UserService aur JwtUtil dono inject ho rahe hain
     private final UserService userService;
-    public UserController(UserService userService) {
+    private final JwtUtil jwtUtil;
+
+    public UserController(UserService userService, JwtUtil jwtUtil) {
         this.userService = userService;
+        this.jwtUtil = jwtUtil;
     }
 
-    // Registering a new user
-    // Explained in "UserController.md"
+    // Registering a new user (password UserService mein hash ho kar save hoga)
     @PostMapping("/register")
     public ResponseEntity<User> register(@Valid @RequestBody User user) {
         return ResponseEntity.ok(userService.registerUser(user));
     }
 
-    // Login user
-    // Explained in "UserController.md"
+    // Login user: sahi credentials hone par JWT token aur user object return karta hai
     @PostMapping("/login")
-    public ResponseEntity<User> login(@RequestBody Map<String, String> credentials) {
+    public ResponseEntity login(@RequestBody Map<String, String> credentials) {
         String email = credentials.get("email");
         String password = credentials.get("password");
-        return ResponseEntity.ok(userService.login(email, password));
+
+        User user = userService.login(email, password);
+        String token = jwtUtil.generateToken(user.getEmail());
+
+        return ResponseEntity.ok(Map.of(
+                "token", token,
+                "user", user
+        ));
     }
 
-    // Admin Login (Hardcoded credentials)
-    // Explained in "UserController.md"
+    // Admin Login (Hardcoded credentials) + JWT token
     @PostMapping("/admin/login")
-    public ResponseEntity<Map<String, String>> adminLogin(@RequestBody Map<String, String> credentials) {
+    public ResponseEntity adminLogin(@RequestBody Map<String, String> credentials) {
         String username = credentials.get("username");
         String password = credentials.get("password");
 
         if ("admin".equals(username) && "adminpass".equals(password)) {
-            // when admin credentials are correct
+            String token = jwtUtil.generateToken(username);
             return ResponseEntity.ok(Map.of(
+                    "token", token,
                     "username", "admin",
                     "role", "ADMIN",
                     "message", "Admin login successful"
             ));
         } else {
-            // when admin credentials are incorrect
-            //  401 Unauthorized HTTP status code means that a request was rejected because
-            //  it lacks valid authentication credentials for the requested resource
             return ResponseEntity.status(401).body(Map.of(
                     "message", "Invalid admin username or password"
             ));
@@ -73,7 +69,6 @@ public class UserController {
     }
 
     // Logout (simple stateless confirmation for basic UI)
-    // Explained in "UserController.md"
     @PostMapping("/logout")
     public ResponseEntity<String> logout() {
         return ResponseEntity.ok("Logged out successfully");
@@ -104,4 +99,3 @@ public class UserController {
         return ResponseEntity.ok("User deleted successfully");
     }
 }
-

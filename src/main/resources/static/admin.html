@@ -39,9 +39,21 @@
 </main>
 
 <script>
-    // Agar login nahi kiya hai toh login page par wapas bhej do
-    if (sessionStorage.getItem("isAdmin") !== "true") {
+    // localStorage check (kyunki admin-login.html ab localStorage mein save karta hai)
+    if (localStorage.getItem("isAdmin") !== "true" || !localStorage.getItem("adminToken")) {
         window.location.href = "admin-login.html";
+    }
+
+    // Helper: Admin JWT token ko Authorization header mein add karne ke liye
+    function getAdminHeaders() {
+        const token = localStorage.getItem("adminToken");
+        const headers = {
+            "Content-Type": "application/json"
+        };
+        if (token) {
+            headers["Authorization"] = "Bearer " + token;
+        }
+        return headers;
     }
 
     window.onload = loadProducts;
@@ -84,7 +96,7 @@
 
         const res = await fetch(url, {
             method: method,
-            headers: { "Content-Type": "application/json" },
+            headers: getAdminHeaders(),
             body: JSON.stringify(product)
         });
 
@@ -93,7 +105,7 @@
             resetForm();
             loadProducts();
         } else {
-            alert("Error saving product. Check Name, Category, and positive Price.");
+            alert("Error saving product. Check Name, Category, and positive Price (or login again).");
         }
     }
 
@@ -123,12 +135,20 @@
 
     async function deleteProduct(id) {
         if (!confirm("Delete this product?")) return;
-        await fetch(`/api/products/${id}`, { method: "DELETE" });
-        loadProducts();
+        const res = await fetch(`/api/products/${id}`, {
+            method: "DELETE",
+            headers: getAdminHeaders()
+        });
+        if (res.ok) {
+            loadProducts();
+        } else {
+            alert("Failed to delete product. Please login again.");
+        }
     }
 
     function adminLogout() {
-        sessionStorage.removeItem("isAdmin");
+        localStorage.removeItem("isAdmin");
+        localStorage.removeItem("adminToken");
         window.location.href = "index.html";
     }
 </script>

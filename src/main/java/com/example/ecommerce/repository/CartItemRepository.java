@@ -1,12 +1,17 @@
 package com.example.ecommerce.repository;
 
-import com.example.ecommerce.model.CartItem;
-import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
 
-// "CartItemRepository" ek interface hai joh JpaRepository se properties inherit karta hai
-// `JpaRepository<CartItem, Long>` → "cart_items" table ke CRUD operations handle karta hai.
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.example.ecommerce.model.CartItem;
+
+// "CartItemRepository" ek interface hai joh JpaRepository 
+// se properties inherit karta hai
+// `JpaRepository<CartItem, Long>` → "cart_items" table ke 
+// CRUD operations handle karta hai.
+// Doosra type ("Long"): Us entity ki Primary Key (id) ka data type hai.
 public interface CartItemRepository extends JpaRepository<CartItem, Long> {
     // SQL query: SELECT * FROM cart_items WHERE user_id = ?;
     // Ek particular User ke cart ke saare items select karta hai by userid

@@ -1,11 +1,16 @@
 package com.example.ecommerce.repository;
 
-import com.example.ecommerce.model.Product;
-import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
-// "ProductRepository" ek interface hai joh JpaRepository se properties inherit karta hai
-// `JpaRepository<Product, Long>` → "products" table ke CRUD operations handle karta hai.
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.example.ecommerce.model.Product;
+
+// "ProductRepository" ek interface hai joh JpaRepository se 
+// properties inherit karta hai
+// `JpaRepository<Product, Long>` → "products" table ke CRUD 
+// operations handle karta hai.
+// Doosra type ("Long"): Us entity ki Primary Key (id) ka data type hai.
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
     //  SQL query: SELECT * FROM products WHERE LOWER(name) LIKE LOWER('%name%');

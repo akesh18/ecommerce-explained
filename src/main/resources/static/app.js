@@ -1,9 +1,18 @@
 let currentUser = null;
 
-// Page load hote hi products dikhao
+// Page load hote hi products dikhao (bina login ke public)
 window.onload = function () {
     loadProducts();
 };
+
+// Helper: Protected APIs (Cart/Order) ke liye Authorization header banane ka function
+function getAuthHeaders() {
+    const token = localStorage.getItem("token");
+    return {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+    };
+}
 
 // ---------------- AUTH ----------------
 async function register() {
@@ -21,9 +30,7 @@ async function register() {
     });
 
     if (res.ok) {
-        const savedUser = await res.json();
-        setLoggedInUser(savedUser);
-        alert("Registration successful!");
+        alert("Registration successful! Please login now to get your token.");
     } else {
         alert("Registration failed. Check email/fields.");
     }
@@ -42,15 +49,21 @@ async function login() {
     });
 
     if (res.ok) {
-        const user = await res.json();
-        setLoggedInUser(user);
+        // Backend ab { token, user } return karta hai
+        const data = await res.json();
+        localStorage.setItem("token", data.token);
+        setLoggedInUser(data.user);
     } else {
         alert("Invalid email or password!");
     }
 }
 
 async function logout() {
-    await fetch("/api/users/logout", { method: "POST" });
+    await fetch("/api/users/logout", {
+        method: "POST",
+        headers: getAuthHeaders()
+    });
+    localStorage.removeItem("token");
     currentUser = null;
     document.getElementById("welcome-text").innerText = "Not logged in";
     document.getElementById("logout-btn").classList.add("hidden");
@@ -70,7 +83,7 @@ function setLoggedInUser(user) {
     loadOrders();
 }
 
-// ---------------- PRODUCTS ----------------
+// ---------------- PRODUCTS (Public — bina token ke) ----------------
 async function loadProducts() {
     const res = await fetch("/api/products");
     const products = await res.json();
@@ -124,7 +137,7 @@ function renderProducts(products) {
     });
 }
 
-// ---------------- CART ----------------
+// ---------------- CART (Protected — JWT Token zaroori) ----------------
 async function addToCart(productId) {
     if (!currentUser) {
         alert("Please login first to add items to your cart!");
@@ -132,19 +145,24 @@ async function addToCart(productId) {
     }
 
     const res = await fetch(`/api/cart/add?userId=${currentUser.id}&productId=${productId}&quantity=1`, {
-        method: "POST"
+        method: "POST",
+        headers: getAuthHeaders()
     });
 
     if (res.ok) {
         alert("Added to cart!");
         loadCart();
+    } else {
+        alert("Unauthorized or failed to add item. Please login again.");
     }
 }
 
 async function loadCart() {
     if (!currentUser) return;
 
-    const res = await fetch(`/api/cart/${currentUser.id}`);
+    const res = await fetch(`/api/cart/${currentUser.id}`, {
+        headers: getAuthHeaders()
+    });
     const items = await res.json();
     const list = document.getElementById("cart-list");
     list.innerHTML = "";
@@ -163,22 +181,28 @@ async function loadCart() {
         });
     }
 
-    const totalRes = await fetch(`/api/cart/${currentUser.id}/total`);
+    const totalRes = await fetch(`/api/cart/${currentUser.id}/total`, {
+        headers: getAuthHeaders()
+    });
     const totalData = await totalRes.json();
     document.getElementById("cart-total").innerText = totalData.total;
 }
 
 async function removeFromCart(cartItemId) {
-    await fetch(`/api/cart/item/${cartItemId}`, { method: "DELETE" });
+    await fetch(`/api/cart/item/${cartItemId}`, {
+        method: "DELETE",
+        headers: getAuthHeaders()
+    });
     loadCart();
 }
 
-// ---------------- ORDERS ----------------
+// ---------------- ORDERS (Protected — JWT Token zaroori) ----------------
 async function placeOrder() {
     if (!currentUser) return;
 
     const res = await fetch(`/api/orders/place/${currentUser.id}`, {
-        method: "POST"
+        method: "POST",
+        headers: getAuthHeaders()
     });
 
     if (res.ok) {
@@ -193,7 +217,9 @@ async function placeOrder() {
 async function loadOrders() {
     if (!currentUser) return;
 
-    const res = await fetch(`/api/orders/user/${currentUser.id}`);
+    const res = await fetch(`/api/orders/user/${currentUser.id}`, {
+        headers: getAuthHeaders()
+    });
     const orders = await res.json();
     const list = document.getElementById("order-list");
     list.innerHTML = "";

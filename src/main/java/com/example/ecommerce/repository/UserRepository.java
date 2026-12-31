@@ -1,11 +1,16 @@
 package com.example.ecommerce.repository;
 
-import com.example.ecommerce.model.User;
-import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
-// "UserRepository" ek interface hai joh JpaRepository se properties inherit karta hai
-// `JpaRepository<User, Long>` → "users" table ke CRUD operations handle karta hai.
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.example.ecommerce.model.User;
+
+// "UserRepository" ek interface hai joh JpaRepository se 
+// properties inherit karta hai
+// `JpaRepository<User, Long>` → "users" table ke CRUD 
+// operations handle karta hai.
+// Doosra type ("Long"): Us entity ki Primary Key (id) ka data type hai.
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
 }

@@ -2,6 +2,7 @@ package com.example.ecommerce.service;
 
 import com.example.ecommerce.model.User;
 import com.example.ecommerce.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -11,35 +12,34 @@ import java.util.List;
 @Service
 public class UserService {
 
-    // Isse Constructor Injection kehte hain. Spring Boot khud UserRepository ka
-    // implementation object inject karta hai, jisse aap bina "new" keyword ke database
-    // operations call kar paate hain. "final" ensures immutability (object baad mein
-    // change ya null nahi hoga)
+    // Constructor Injection: UserRepository aur PasswordEncoder (BCrypt) dono
+    // Spring Boot khud inject karta hai. "final" ensures immutability.
     private final UserRepository userRepository;
-    public UserService(UserRepository userRepository) {
+    private final PasswordEncoder passwordEncoder;
+
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
-    // Create with Validation:
-    // "findByEmail()" ek Optional<User> return karta hai. ".isPresent()" se duplicate
-    // email check hota hai. Agar record exist karta hai toh RuntimeException throw
-    // hota hai, warna `save(user)` Hibernate ke through SQL INSERT query chalata hai.
+    // Create with Validation + BCrypt Hashing:
+    // Duplicate email check ke baad password ko save karne se pehle hash
+    // kar diya jaata hai taaki DB mein plain text password store na ho.
     public User registerUser(User user) {
         if (userRepository.findByEmail(user.getEmail()).isPresent()) {
             throw new RuntimeException("Email already registered!");
         }
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         return userRepository.save(user);
     }
 
-    // Authentication Check:
-    // "findByEmail()" se record fetch hota hai, na milne par ".orElseThrow()"
-    // exception throw karta hai. Uske baad "String.equals()" se password match
-    // hota hai (real apps mein password hashing/BCrypt use hota hai).
-    // Match hone par User entity return hoti hai.
+    // Authentication Check (with BCrypt):
+    // "findByEmail()" se user fetch hota hai, phir "passwordEncoder.matches()"
+    // plain password ko DB wale hashed password ke saath compare karta hai.
     public User login(String email, String password) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found with email: " + email));
-        if (!user.getPassword().equals(password)) {
+        if (!passwordEncoder.matches(password, user.getPassword())) {
             throw new RuntimeException("Invalid password!");
         }
         return user;
@@ -54,25 +54,21 @@ public class UserService {
 
     // Read Single Record:
     // "findById(id)" Primary Key ke base par record dhoondhta hai aur
-    // Optional<User> deta hai. ".orElseThrow()" null-safety ensure karta
-    // hai record nahi mila toh seedha exception
+    // Optional<User> deta hai. ".orElseThrow()" null-safety ensure karta hai.
     public User getUserById(Long id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
     }
 
-    // Selective Update:
-    // Pehle "getUserById(id)" se existing entity fetch hoti hai (Hibernate persistence
-    // context mein). Sirf "name" aur "address" overwrite hote hain (email immutable
-    // rehta hai). Password par null aur `isBlank()` check lagta hai taaki empty value
-    // se purana password overwrite na ho. End mein save(existing) SQL UPDATE chalata hai
-    // (kyunki entity ke paas already ek id hai).
+    // Selective Update + BCrypt Hashing:
+    // Agar naya password bheja gaya hai (non-null aur non-blank), toh use bhi
+    // hash karke hi save kiya jaata hai.
     public User updateUser(Long id, User updatedDetails) {
         User existing = getUserById(id);
         existing.setName(updatedDetails.getName());
         existing.setAddress(updatedDetails.getAddress());
         if (updatedDetails.getPassword() != null && !updatedDetails.getPassword().isBlank()) {
-            existing.setPassword(updatedDetails.getPassword());
+            existing.setPassword(passwordEncoder.encode(updatedDetails.getPassword()));
         }
         return userRepository.save(existing);
     }
